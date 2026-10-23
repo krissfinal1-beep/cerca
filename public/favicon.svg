@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Cerca">
+  <rect width="32" height="32" rx="7" fill="#12263a"/>
+  <path d="M6.5 15.2 16 7.2l9.5 8v.2" fill="none" stroke="#0f8f84" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M9.2 14.6V24.2h13.6V14.6" fill="#f6f3ec"/>
+  <rect x="14.1" y="17.4" width="3.8" height="6.8" rx="0.4" fill="#c56a3a"/>
+</svg>
