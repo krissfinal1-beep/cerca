@@ -1,0 +1,1 @@
+-- same as 0001, copied by the app's migration runner if present
