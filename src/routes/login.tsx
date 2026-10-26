@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { AppShell } from "@/components/app-shell";
-import { authClient, signIn } from "@/lib/auth/client";
+import { authClient } from "@/lib/auth/client";
 import { useIdioma } from "@/lib/copy";
 
 export const Route = createFileRoute("/login")({
@@ -22,6 +22,32 @@ function Login() {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
+  async function entrarCon(providerId: string) {
+    setError("");
+    setOcupado(true);
+    try {
+      const res = await fetch("/api/auth/sign-in/oauth2", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          providerId,
+          callbackURL: siguiente,
+          errorCallbackURL: "/login",
+        }),
+      });
+      const data = (await res.json()) as { url?: string };
+      if (!res.ok || !data.url) {
+        setError(eu ? "Ezin izan da ireki. Saiatu berriro." : "No se ha podido abrir. Prueba otra vez.");
+        setOcupado(false);
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setError(eu ? "Ezin izan da ireki. Saiatu berriro." : "No se ha podido abrir. Prueba otra vez.");
+      setOcupado(false);
+    }
+  }
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -62,10 +88,11 @@ function Login() {
         </p>
         <button
           type="button"
-          onClick={() => signIn("grok-google", { callbackURL: siguiente })}
-          className="mt-6 min-h-14 w-full rounded-full bg-primary px-5 text-base font-semibold text-surface hover:bg-primary-deep"
+          disabled={ocupado}
+          onClick={() => void entrarCon("grok-google")}
+          className="mt-6 min-h-14 w-full rounded-full bg-primary px-5 text-base font-semibold text-surface hover:bg-primary-deep disabled:opacity-60"
         >
-          {eu ? "Sartu Google-rekin" : "Entrar con Google"}
+          {ocupado ? (eu ? "Irekitzen…" : "Abriendo…") : eu ? "Sartu Google-rekin" : "Entrar con Google"}
         </button>
         <p className="mt-2 text-sm text-muted">
           {eu
@@ -74,7 +101,7 @@ function Login() {
         </p>
         <button
           type="button"
-          onClick={() => signIn("grok-x", { callbackURL: siguiente })}
+          onClick={() => void entrarCon("grok-x")}
           className="mt-3 min-h-11 w-full rounded-full border border-line bg-surface px-5 text-sm font-semibold"
         >
           {eu ? "Edo X-rekin" : "O entrar con X"}
