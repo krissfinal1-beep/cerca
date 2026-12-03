@@ -22,6 +22,33 @@ function Login() {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
 
+  async function entrarGoogle() {
+    setError("");
+    setOcupado(true);
+    try {
+      const res = await fetch("/api/auth/sign-in/social", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          provider: "google",
+          callbackURL: siguiente,
+          errorCallbackURL: "/login",
+        }),
+      });
+      const data = (await res.json()) as { url?: string };
+      if (!res.ok || !data.url) {
+        setError(eu ? "Ezin izan da Google ireki. Saiatu berriro." : "No se ha podido abrir Google. Prueba otra vez.");
+        setOcupado(false);
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setError(eu ? "Ezin izan da Google ireki. Saiatu berriro." : "No se ha podido abrir Google. Prueba otra vez.");
+      setOcupado(false);
+    }
+  }
+
   async function entrarCon(providerId: string) {
     setError("");
     setOcupado(true);
@@ -89,7 +116,7 @@ function Login() {
         <button
           type="button"
           disabled={ocupado}
-          onClick={() => void entrarCon("grok-google")}
+          onClick={() => void entrarGoogle()}
           className="mt-6 min-h-14 w-full rounded-full bg-primary px-5 text-base font-semibold text-surface hover:bg-primary-deep disabled:opacity-60"
         >
           {ocupado ? (eu ? "Irekitzen…" : "Abriendo…") : eu ? "Sartu Google-rekin" : "Entrar con Google"}
